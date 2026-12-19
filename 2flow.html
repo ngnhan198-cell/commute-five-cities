@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>乐山—成都轨道交通线路转换图</title>
+  <script src="echarts.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; background: #fff; }
+    #main { width: 100vw; height: 100vh; }
+  </style><style>html,body{margin:0;overflow:hidden;width:100%;height:100%}#main{width:100%;height:100%}html,body{background:#f2f2f2}</style>
+</head>
+<body>
+  <div id="main"></div>
+  <script>
+    const myChart = echarts.init(document.getElementById('main'),null,{renderer:'svg'});
+    const FONT = '"Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif';
+    const C = {
+      cream: '#FFE8D1',
+      apricot: '#FFB38A',
+      tomato: '#F2545B',
+      dusk: '#3D5A80',
+      navy: '#1B2A41'
+    };
+    function node(name, fill) {
+      return {
+        name: name,
+        itemStyle: { color: fill },
+        label: {
+          color: C.navy,
+          textShadowColor: C.cream,
+          textShadowBlur: 4,
+          fontWeight: 'bold'
+        }
+      };
+    }
+
+    // 第1层：乐山侧始发站（12306真实数据，乐山站40趟/峨眉山站32趟，合计72趟进成都）
+    // 第2层：成都铁路到达站（真实终到：成都东49趟、成都南23趟）
+    // 第3层：地铁换乘枢纽（成都轨道集团公开工作日日均换乘量等级）
+    // 第4层：高客流线路（2/1/7号线换乘量最高，线路层粗细按此凸显）
+    const nodes = [
+      node('乐山站', C.apricot),
+      node('峨眉山站', C.apricot),
+      node('成都东站', C.tomato),
+      node('成都南站', C.tomato),
+      node('成都东客站', C.dusk),
+      node('火车南站', C.dusk),
+      node('双流机场T2', C.dusk),
+      node('天府广场', C.dusk),
+      node('中医大省医院', C.dusk),
+      node('太平园', C.dusk),
+      node('孵化园', C.dusk),
+      node('1号线', C.navy),
+      node('2号线', C.navy),
+      node('3号线', C.navy),
+      node('4号线', C.navy),
+      node('5号线', C.navy),
+      node('7号线', C.navy),
+      node('9号线', C.navy),
+      node('10号线', C.navy),
+      node('18号线', C.navy)
+    ];
+
+    const links = [
+      // 乐山侧始发 → 成都铁路站（12306真实终到交叉表，守恒72趟）
+      { source: '乐山站', target: '成都东站', value: 30 },
+      { source: '乐山站', target: '成都南站', value: 10 },
+      { source: '峨眉山站', target: '成都东站', value: 19 },
+      { source: '峨眉山站', target: '成都南站', value: 13 },
+
+      // 成都铁路站 → 地铁换乘枢纽（铁路站与地铁线网衔接，按枢纽换乘量等级分配，守恒72）
+      { source: '成都东站', target: '成都东客站', value: 18 },
+      { source: '成都东站', target: '火车南站', value: 8 },
+      { source: '成都东站', target: '双流机场T2', value: 4 },
+      { source: '成都东站', target: '天府广场', value: 7 },
+      { source: '成都东站', target: '中医大省医院', value: 6 },
+      { source: '成都东站', target: '太平园', value: 4 },
+      { source: '成都东站', target: '孵化园', value: 2 },
+
+      { source: '成都南站', target: '火车南站', value: 8 },
+      { source: '成都南站', target: '双流机场T2', value: 6 },
+      { source: '成都南站', target: '天府广场', value: 4 },
+      { source: '成都南站', target: '中医大省医院', value: 2 },
+      { source: '成都南站', target: '太平园', value: 2 },
+      { source: '成都南站', target: '孵化园', value: 1 },
+
+      // 地铁换乘枢纽 → 高客流线路（按各枢纽官方换乘线路与换乘量等级分配，守恒72）
+      { source: '成都东客站', target: '2号线', value: 10 },
+      { source: '成都东客站', target: '7号线', value: 8 },
+
+      { source: '火车南站', target: '1号线', value: 8 },
+      { source: '火车南站', target: '7号线', value: 4 },
+      { source: '火车南站', target: '18号线', value: 4 },
+
+      { source: '双流机场T2', target: '10号线', value: 8 },
+      { source: '双流机场T2', target: '18号线', value: 2 },
+
+      { source: '天府广场', target: '1号线', value: 6 },
+      { source: '天府广场', target: '2号线', value: 5 },
+
+      { source: '中医大省医院', target: '2号线', value: 4 },
+      { source: '中医大省医院', target: '5号线', value: 3 },
+      { source: '中医大省医院', target: '4号线', value: 1 },
+
+      { source: '太平园', target: '3号线', value: 4 },
+      { source: '太平园', target: '7号线', value: 1 },
+      { source: '太平园', target: '10号线', value: 1 },
+
+      { source: '孵化园', target: '1号线', value: 1 },
+      { source: '孵化园', target: '9号线', value: 1 },
+      { source: '孵化园', target: '18号线', value: 1 }
+    ];
+
+    const option = {
+      textStyle: { fontFamily: FONT },
+      title: {
+        text: '乐山—成都轨道交通线路转换图',
+        left: 'center',
+        textStyle: { fontFamily: FONT, color: C.navy }
+      },
+      tooltip: {
+        trigger: 'item',
+        triggerOn: 'mousemove',
+        textStyle: { fontFamily: FONT, color: C.navy },
+        formatter: function (p) {
+          if (p.dataType === 'node') return p.name;
+          var s = p.data.source, t = p.data.target, v = p.data.value;
+          // 前半段：乐山侧始发 → 成都铁路站，线宽为12306真实班次
+          if (s === '乐山站' || s === '峨眉山站') {
+            return s + ' → ' + t + '<br/>' + v + ' 趟动车';
+          }
+          // 后半段：换乘量等级（按成都轨道集团公开工作日日均换乘量划分）
+          var high = ['中医大省医院', '火车南站'];
+          var mid = ['太平园', '天府广场', '孵化园'];
+          var level = (high.indexOf(s) >= 0 || high.indexOf(t) >= 0) ? '高'
+                    : (mid.indexOf(s) >= 0 || mid.indexOf(t) >= 0) ? '中' : '低';
+          return s + ' → ' + t + '<br/>换乘量等级：' + level;
+        }
+      },
+      graphic: [
+        // 列标题：标注每列柱子的交通类型，放在柱子下方；与全图文字同色同字号
+        {
+          type: 'text', left: '2.5%', bottom: 72, silent: true,
+          style: { text: '铁路', fill: C.navy, font: 'bold 15px ' + FONT, textAlign: 'center' }
+        },
+        {
+          type: 'text', left: '32%', bottom: 72, silent: true,
+          style: { text: '铁路', fill: C.navy, font: 'bold 15px ' + FONT, textAlign: 'center' }
+        },
+        {
+          type: 'text', left: '62%', bottom: 72, silent: true,
+          style: { text: '地铁', fill: C.navy, font: 'bold 15px ' + FONT, textAlign: 'center' }
+        },
+        // 图注
+        {
+          type: 'text', left: 16, bottom: 42, silent: true,
+          style: {
+            text: '换乘量等级：高≥19万人次/日；中10—19万人次/日；低＜10万人次/日',
+            fill: C.navy, font: '9px ' + FONT
+          }
+        },
+        {
+          type: 'text', left: 16, bottom: 26, silent: true,
+          style: {
+            text: '数据来源：12306（2026-12-16乐山—成都终到车次72趟）；成都轨道集团公开换乘量',
+            fill: C.navy, font: '9px ' + FONT
+          }
+        },
+        {
+          type: 'text', left: 16, bottom: 10, silent: true,
+          style: {
+            text: '说明：本图为线路转换示意，线宽反映换乘等级与真实班次，非精确OD客流人次。',
+            fill: C.navy, font: '9px ' + FONT
+          }
+        }
+      ],
+      series: {
+        type: 'sankey',
+        layout: 'none',
+        emphasis: { focus: 'adjacency' },
+        data: nodes,
+        links: links,
+        left: 20,
+        right: 110,
+        top: 90,
+        bottom: 100,
+        nodeWidth: 16,
+        nodeGap: 10,
+        label: {
+          fontFamily: FONT,
+          fontSize: 12,
+          color: C.navy,
+          textShadowColor: C.cream,
+          textShadowBlur: 4,
+          fontWeight: 'bold'
+        },
+        lineStyle: { color: 'gradient', opacity: 0.45, curveness: 0.5 }
+      }
+    };
+
+    myChart.setOption(option);
+  </script>
+</body>
+</html>

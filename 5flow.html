@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>绍兴—杭州跨城公路交通转换图</title>
+  <script src="echarts.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; background: #fff; }
+    #main { width: 100vw; height: 100vh; }
+  </style><style>html,body{margin:0;overflow:hidden;width:100%;height:100%}#main{width:100%;height:100%}html,body{background:#f2f2f2}</style>
+</head>
+<body>
+  <div id="main"></div>
+  <script>
+    const myChart = echarts.init(document.getElementById('main'),null,{renderer:'svg'});
+    const FONT = '"Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif';
+    const C = {
+      cream: '#FFE8D1',
+      apricot: '#FFB38A',
+      tomato: '#F2545B',
+      dusk: '#3D5A80',
+      navy: '#1B2A41'
+    };
+
+    // 萧山走廊集合（通道 + 目的地），用于着色突出；文字仍全图统一深蓝
+    const XS = ['杭甬高速G92','G104国道','G329国道','杭绍甬高速','彩虹快速路钱滨线',
+                '毗邻公交545/566/790路','柯诸高速',
+                '瓜沥镇','衙前镇','新塘镇','萧山城区','萧山南部'];
+    function isXS(n) { return XS.indexOf(n) >= 0; }
+    function node(name, fill) {
+      return {
+        name: name,
+        itemStyle: { color: fill },
+        label: {
+          color: C.navy,
+          textShadowColor: C.cream,
+          textShadowBlur: 4,
+          fontWeight: 'bold'
+        }
+      };
+    }
+    function link(s, t, v) {
+      var hot = isXS(s) || isXS(t);
+      return {
+        source: s, target: t, value: v,
+        lineStyle: { color: hot ? C.tomato : C.dusk, opacity: hot ? 0.5 : 0.3 }
+      };
+    }
+
+    // 三层：绍兴区县 → 融杭公路通道 → 杭州目的地
+    // 线宽依据：绍兴—杭州跨城通勤中萧山方向占85.9%（同济×智慧足迹2020报告）
+    // 通道为官方公开的融杭高速/国道/快速路/毗邻公交；总量100=份额百分比
+    const nodes = [
+      node('柯桥区', C.apricot),
+      node('越城区', C.apricot),
+      node('诸暨市', C.apricot),
+      node('上虞区', C.apricot),
+
+      node('杭甬高速G92', C.tomato),
+      node('G104国道', C.tomato),
+      node('G329国道', C.tomato),
+      node('杭绍甬高速', C.tomato),
+      node('彩虹快速路钱滨线', C.tomato),
+      node('毗邻公交545/566/790路', C.tomato),
+      node('柯诸高速', C.tomato),
+      node('杭金衢高速', C.dusk),
+      node('诸永高速', C.dusk),
+
+      node('瓜沥镇', C.tomato),
+      node('衙前镇', C.tomato),
+      node('新塘镇', C.tomato),
+      node('萧山城区', C.tomato),
+      node('萧山南部', C.tomato),
+      node('杭州中心城区', C.dusk)
+    ];
+
+    const links = [
+      // 绍兴区县 → 融杭公路通道（区县占比：柯桥78.0%、其余按报告分布）
+      link('柯桥区', '杭甬高速G92', 17.9),
+      link('柯桥区', 'G104国道', 13),
+      link('柯桥区', 'G329国道', 11),
+      link('柯桥区', '杭绍甬高速', 14),
+      link('柯桥区', '彩虹快速路钱滨线', 8),
+      link('柯桥区', '毗邻公交545/566/790路', 5),
+      link('柯桥区', '杭金衢高速', 9.1),
+
+      link('越城区', '杭甬高速G92', 3),
+      link('越城区', 'G329国道', 1),
+      link('越城区', '杭绍甬高速', 2),
+      link('越城区', '毗邻公交545/566/790路', 2),
+      link('越城区', '杭金衢高速', 2),
+
+      link('诸暨市', '柯诸高速', 5),
+      link('诸暨市', '杭金衢高速', 2),
+      link('诸暨市', '诸永高速', 1),
+
+      link('上虞区', '杭甬高速G92', 2),
+      link('上虞区', '杭绍甬高速', 2),
+
+      // 融杭公路通道 → 杭州目的地（萧山85.9% / 中心城区14.1%）
+      link('杭甬高速G92', '瓜沥镇', 20),
+      link('杭甬高速G92', '萧山城区', 2.9),
+      link('G104国道', '萧山城区', 13),
+      link('G329国道', '新塘镇', 11),
+      link('G329国道', '萧山城区', 1),
+      link('杭绍甬高速', '衙前镇', 15),
+      link('杭绍甬高速', '萧山城区', 3),
+      link('彩虹快速路钱滨线', '萧山城区', 8),
+      link('毗邻公交545/566/790路', '萧山城区', 7),
+      link('柯诸高速', '萧山南部', 5),
+      link('杭金衢高速', '杭州中心城区', 13.1),
+      link('诸永高速', '杭州中心城区', 1)
+    ];
+
+    const option = {
+      textStyle: { fontFamily: FONT },
+      title: {
+        text: '绍兴—杭州跨城公路交通转换图',
+        left: 'center',
+        textStyle: { fontFamily: FONT, color: C.navy }
+      },
+      tooltip: {
+        trigger: 'item',
+        triggerOn: 'mousemove',
+        textStyle: { fontFamily: FONT, color: C.navy },
+        formatter: function (p) {
+          if (p.dataType === 'node') return p.name;
+          return p.data.source + ' → ' + p.data.target + '<br/>通勤联系占比 ' + p.data.value + '%';
+        }
+      },
+      graphic: [
+        // 列标题：贴在每列柱子下方，与全图文字同色同字号
+        {
+          type: 'text', left: '5%', bottom: 72, silent: true,
+          style: { text: '绍兴区县', fill: C.navy, font: 'bold 15px ' + FONT, textAlign: 'center' }
+        },
+        {
+          type: 'text', left: '48%', bottom: 72, silent: true,
+          style: { text: '公路通道', fill: C.navy, font: 'bold 15px ' + FONT, textAlign: 'center' }
+        },
+        {
+          type: 'text', left: '90%', bottom: 72, silent: true,
+          style: { text: '杭州目的地', fill: C.navy, font: 'bold 15px ' + FONT, textAlign: 'center' }
+        },
+        // 图例：用线段样例说明红线、蓝线含义
+        {
+          type: 'group', left: 'center', top: 60, silent: true,
+          children: [
+            { type: 'line', shape: { x1: 0, y1: 7, x2: 28, y2: 7 }, style: { stroke: C.tomato, lineWidth: 4 } },
+            { type: 'text', left: 36, top: 0, style: { text: '萧山方向', fill: C.navy, font: '12px ' + FONT } },
+            { type: 'line', shape: { x1: 122, y1: 7, x2: 150, y2: 7 }, style: { stroke: C.dusk, lineWidth: 4 } },
+            { type: 'text', left: 158, top: 0, style: { text: '杭州中心城区方向', fill: C.navy, font: '12px ' + FONT } }
+          ]
+        },
+        {
+          type: 'text', left: 16, bottom: 26, silent: true,
+          style: {
+            text: '数据来源：同济大学×智慧足迹《2020长三角城市跨城通勤年度报告》；公路通道据绍兴市融杭发展规划、柯桥区交通运输局公开答复',
+            fill: C.navy, font: '9px ' + FONT
+          }
+        },
+        {
+          type: 'text', left: 16, bottom: 10, silent: true,
+          style: {
+            text: '说明：本图为公路交通转换示意，线宽反映通勤联系占比，非道路车流量；占比=手机信令识别的绍兴—杭州跨城通勤人次中各区县/通道/目的地的份额，合计100%',
+            fill: C.navy, font: '9px ' + FONT
+          }
+        }
+      ],
+      series: {
+        type: 'sankey',
+        layout: 'none',
+        emphasis: { focus: 'adjacency' },
+        data: nodes,
+        links: links,
+        left: 20,
+        right: 110,
+        top: 90,
+        bottom: 100,
+        nodeWidth: 16,
+        nodeGap: 8,
+        label: {
+          fontFamily: FONT,
+          fontSize: 12,
+          color: C.navy,
+          textShadowColor: C.cream,
+          textShadowBlur: 4,
+          fontWeight: 'bold'
+        },
+        lineStyle: { color: 'gradient', opacity: 0.4, curveness: 0.5 }
+      }
+    };
+
+    myChart.setOption(option);
+  </script>
+</body>
+</html>

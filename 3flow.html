@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>燕郊—北京跨城通勤OD流向图</title>
+  <script src="echarts.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; background: #fff; }
+    #main { width: 100vw; height: 100vh; }
+  </style><style>html,body{margin:0;overflow:hidden;width:100%;height:100%}#main{width:100%;height:100%}html,body{background:#f2f2f2}</style>
+</head>
+<body>
+  <div id="main"></div>
+  <script>
+    const myChart = echarts.init(document.getElementById('main'),null,{renderer:'svg'});
+    const FONT = '"Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif';
+    const C = {
+      cream: '#FFE8D1',
+      apricot: '#FFB38A',
+      tomato: '#F2545B',
+      dusk: '#3D5A80',
+      navy: '#1B2A41'
+    };
+    function node(name, fill) {
+      return {
+        name: name,
+        itemStyle: { color: fill },
+        label: {
+          color: C.navy,
+          textShadowColor: C.cream,
+          textShadowBlur: 4,
+          fontWeight: 'bold'
+        }
+      };
+    }
+
+    // 数据：智慧足迹（中国联通）2026年5月11-15日廊坊北三县经通州与北京间跨城出行分析
+    // 来源街镇产生进京出行量（万人次/日，全日）
+    // 进京目的地为北京各行政区占比（对北三县进京总量，已归一）
+
+    const nodes = [
+      node('燕郊经开区', C.apricot), node('燕郊镇', C.apricot), node('祁各庄镇', C.apricot),
+      node('高楼镇', C.apricot), node('淑阳镇', C.apricot), node('香河开发区', C.apricot),
+      node('香河产业园', C.apricot), node('大厂镇', C.apricot), node('安平铺', C.apricot),
+      node('进京', C.tomato),
+      node('朝阳区', C.dusk), node('通州区', C.dusk), node('海淀区', C.dusk),
+      node('东城区', C.dusk), node('大兴区', C.dusk), node('西城区', C.dusk),
+      node('顺义区', C.dusk), node('昌平区', C.dusk),
+      node('其他郊区', C.dusk),
+      node('城市副中心', C.navy), node('宋庄镇', C.navy), node('潞城镇', C.navy),
+      node('建外街道', C.navy), node('高碑店镇', C.navy)
+    ];
+
+    const links = [
+      // 来源街镇 → 进京（万人次/日）
+      { source: '燕郊经开区', target: '进京', value: 16.99 },
+      { source: '燕郊镇', target: '进京', value: 5.36 },
+      { source: '祁各庄镇', target: '进京', value: 4.74 },
+      { source: '高楼镇', target: '进京', value: 1.96 },
+      { source: '淑阳镇', target: '进京', value: 1.92 },
+      { source: '香河开发区', target: '进京', value: 1.34 },
+      { source: '香河产业园', target: '进京', value: 0.56 },
+      { source: '大厂镇', target: '进京', value: 0.48 },
+      { source: '安平铺', target: '进京', value: 0.47 },
+
+      // 进京 → 北京各行政区（按报告占比，万人次/日）
+      { source: '进京', target: '朝阳区', value: 14.17 },
+      { source: '进京', target: '通州区', value: 9.09 },
+      { source: '进京', target: '海淀区', value: 2.46 },
+      { source: '进京', target: '东城区', value: 1.92 },
+      { source: '进京', target: '大兴区', value: 1.84 },
+      { source: '进京', target: '西城区', value: 1.40 },
+      { source: '进京', target: '顺义区', value: 1.19 },
+      { source: '进京', target: '昌平区', value: 0.80 },
+      { source: '进京', target: '其他郊区', value: 0.95 },
+
+      // 热点街镇（万人次/日）
+      { source: '通州区', target: '城市副中心', value: 4.50 },
+      { source: '通州区', target: '宋庄镇', value: 1.80 },
+      { source: '通州区', target: '潞城镇', value: 1.30 },
+      { source: '朝阳区', target: '建外街道', value: 1.70 },
+      { source: '朝阳区', target: '高碑店镇', value: 1.02 }
+    ];
+
+    const option = {
+      textStyle: { fontFamily: FONT },
+      title: {
+        text: '燕郊—北京跨城通勤OD流向图',
+        left: 'center',
+        textStyle: { fontFamily: FONT, color: C.navy }
+      },
+      tooltip: {
+        trigger: 'item',
+        triggerOn: 'mousemove',
+        textStyle: { fontFamily: FONT, color: C.navy },
+        formatter: function (p) {
+          if (p.dataType === 'edge') {
+            return p.data.source + ' → ' + p.data.target + '<br/>' + p.data.value + ' 万人次/日';
+          }
+          return p.name;
+        }
+      },
+      graphic: [{
+        type: 'text',
+        left: 16,
+        bottom: 12,
+        silent: true,
+        style: {
+          text: '数据来源：智慧足迹（中国联通）2026年5月廊坊北三县—北京跨城出行分析',
+          fill: C.navy,
+          font: '9px ' + FONT
+        }
+      }],
+      series: {
+        type: 'sankey',
+        layout: 'none',
+        emphasis: { focus: 'adjacency' },
+        data: nodes,
+        links: links,
+        left: 20,
+        right: 160,
+        top: 90,
+        bottom: 40,
+        nodeWidth: 16,
+        nodeGap: 10,
+        label: {
+          fontFamily: FONT,
+          fontSize: 11,
+          color: C.navy,
+          textShadowColor: C.cream,
+          textShadowBlur: 4,
+          fontWeight: 'bold'
+        },
+        lineStyle: { color: 'gradient', opacity: 0.45, curveness: 0.5 }
+      }
+    };
+
+    myChart.setOption(option);
+  </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>燕郊-北京生活成本对比</title>
+  <script src="echarts.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; }
+    #main { width: 100vw; height: 100vh; }
+  </style><style>html,body{margin:0;overflow:hidden;width:100%;height:100%}#main{width:100%;height:100%}html,body{background:#f2f2f2}</style>
+</head>
+<body>
+  <div id="main"></div>
+  <script>
+    const myChart = echarts.init(document.getElementById('main'),null,{renderer:'svg'});
+
+    const FONT = '"Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif';
+
+    const option = {
+      textStyle: { fontFamily: FONT },
+      title: {
+        text: '2025年廊坊-北京居民人均收入、消费与GDP对比'
+      },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        }
+      },
+      legend: { top: 50 },
+      grid: { left: 220, right: 90, top: 95, bottom: 70 },
+      xAxis: {
+        type: 'value',
+        boundaryGap: [0, 0.01]
+      },
+      yAxis: {
+        type: 'category',
+        inverse: true,
+        data: [
+          '城镇居民人均可支配收入',
+          '农村居民人均可支配收入',
+          '城镇居民人均消费支出',
+          '农村居民人均消费支出',
+          '人均GDP'
+        ],
+        axisLabel: {
+          fontSize: 15,
+          fontWeight: 'bold'
+        }
+      },
+      series: [
+        {
+          name: '廊坊',
+          type: 'bar',
+          data: [58552, 27803, 37719, 21171, 74030],
+          label: {
+            show: true,
+            position: 'right',
+            fontSize: 12
+          }
+        },
+        {
+          name: '北京',
+          type: 'bar',
+          data: [96292, 42012, 54122, 28081, 239000],
+          label: {
+            show: true,
+            position: 'right',
+            fontSize: 12
+          }
+        }
+      ],
+      graphic: [
+        {
+          type: 'text',
+          right: 12,
+          bottom: 42,
+          silent: true,
+          style: {
+            text: '元/年',
+            fill: '#666',
+            fontSize: 12,
+            fontFamily: FONT
+          }
+        },
+        {
+          type: 'text',
+          left: 20,
+          bottom: 16,
+          silent: true,
+          style: {
+            text: '数据来源：廊坊市2025年统计公报；北京市2025年统计公报',
+            fill: '#666',
+            fontSize: 10,
+            fontFamily: FONT
+          }
+        }
+      ]
+    };
+
+    myChart.setOption(option);
+    window.addEventListener('resize', function () { myChart.resize(); });
+  </script>
+</body>
+</html>

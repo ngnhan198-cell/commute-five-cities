@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>杭州与绍兴住宅租金及房价</title>
+  <script src="echarts.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; }
+    #main { width: 100vw; height: 100vh; }
+  </style><style>html,body{margin:0;overflow:hidden;width:100%;height:100%}#main{width:100%;height:100%}html,body{background:#f2f2f2}</style>
+</head>
+<body>
+  <div id="main"></div>
+  <script>
+    const myChart = echarts.init(document.getElementById('main'),null,{renderer:'svg'});
+
+    const FONT = '"Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif';
+
+    const option = {
+      textStyle: { fontFamily: FONT },
+      title: [
+        {
+          text: '杭州与绍兴住宅租金和房价变化（2021—2026 年，每年 6 月）', left: 20, top: 6,
+          textStyle: { fontSize: 16, fontWeight: 'bold', color: '#333' }
+        },
+        {
+          text: '住宅租金（元/㎡·月）', left: 56, top: '12%',
+          textStyle: { fontSize: 16, fontWeight: 'bold', color: '#444' }
+        },
+        {
+          text: '住宅均价（元/㎡）', left: 56, top: '53%',
+          textStyle: { fontSize: 16, fontWeight: 'bold', color: '#444' }
+        }
+      ],
+      legend: { top: 38 },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
+      grid: [
+        { left: 75, right: 52, top: '19%', height: '27%' },
+        { left: 75, right: 52, top: '60%', height: '27%' }
+      ],
+      xAxis: [
+        { type: 'category', gridIndex: 0, data: ['2021', '2022', '2023', '2024', '2025', '2026'], axisLabel: { fontSize: 13 } },
+        { type: 'category', gridIndex: 1, data: ['2021', '2022', '2023', '2024', '2025', '2026'], axisLabel: { fontSize: 13 } }
+      ],
+      yAxis: [
+        { type: 'value', gridIndex: 0, axisLabel: { fontSize: 13 } },
+        { type: 'value', gridIndex: 1, axisLabel: { fontSize: 13 } }
+      ],
+      labelLayout: { moveOverlap: 'shiftY', hideOverlap: false },
+      series: [
+        {
+          name: '杭州租金', type: 'line', xAxisIndex: 0, yAxisIndex: 0,
+          data: [71.05, 76.67, 65.75, 67.39, 61.35, 54.6],
+          lineStyle: { width: 2, color: '#5470c6' }, itemStyle: { color: '#5470c6' },
+          label: { show: true, position:'top', distance:6, fontSize:14 }
+        },
+        {
+          name: '绍兴租金', type: 'line', xAxisIndex: 0, yAxisIndex: 0,
+          data: [24.49, 24.85, 24.59, 24.43, 24.14, 23.63],
+          lineStyle: { width: 2, color: '#91cc75' }, itemStyle: { color: '#91cc75' },
+          label: { show: true, position:'top', distance:6, fontSize:14 }
+        },
+        {
+          name: '杭州房价', type: 'line', xAxisIndex: 1, yAxisIndex: 1,
+          data: [37268, 41498, 40486, 37846, 37904, 33168],
+          lineStyle: { width: 2, type: 'dashed', color: '#5470c6' }, itemStyle: { color: '#5470c6' },
+          label: { show: true, position:'top', distance:6, fontSize:14 }
+        },
+        {
+          name: '绍兴房价', type: 'line', xAxisIndex: 1, yAxisIndex: 1,
+          data: [16211, 16506, 16587, 16077, 14222, 13679],
+          lineStyle: { width: 2, type: 'dashed', color: '#91cc75' }, itemStyle: { color: '#91cc75' },
+          label: { show: true, position:'top', distance:6, fontSize:14 }
+        }
+      ],
+      graphic: [
+        {
+          type: 'text', left: 20, bottom: 12, silent: true,
+          style: { text: '数据来源：中国房价行情平台《杭州房地产数据报告》《绍兴房地产数据报告》，2021—2026 年各年 6 月。', fill: '#666', fontSize: 13, fontFamily: FONT }
+        }
+      ]
+    };
+
+    option.legend.textStyle={fontSize:15}
+    option.yAxis[0].max=90;option.yAxis[1].max=50000
+    option.series.forEach((v,i)=>{v.label.formatter=p=>i<2?p.value.toFixed(2):p.value.toLocaleString('en-US')})
+    myChart.setOption(option);
+    window.addEventListener('resize', function () { myChart.resize(); });
+  </script>
+</body>
+</html>

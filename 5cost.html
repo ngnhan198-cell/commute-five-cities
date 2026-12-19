@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>杭州-绍兴生活成本对比</title>
+  <script src="echarts.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; }
+    #main { width: 100vw; height: 100vh; }
+  </style><style>html,body{margin:0;overflow:hidden;width:100%;height:100%}#main{width:100%;height:100%}html,body{background:#f2f2f2}</style>
+</head>
+<body>
+  <div id="main"></div>
+  <script>
+    const myChart = echarts.init(document.getElementById('main'),null,{renderer:'svg'});
+
+    const FONT = '"Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif';
+    const LABEL = { show: true, position: 'right', fontSize: 14 };
+    const YLABEL = { fontSize: 16, fontWeight: 'bold' };
+
+    const option = {
+      textStyle: { fontFamily: FONT },
+      title: {
+        text: '2025年杭州-绍兴居民收支与城市配套对比',
+        left: 'center',
+        top: 14
+      },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' }
+      },
+      legend: {
+        data: ['杭州', '绍兴'],
+        top: 50
+      },
+      grid: [
+        { left: 228, right: 94, top: '14%', height: '40%' },
+        { left: 228, right: 94, top: '60%', height: '11%' },
+        { left: 228, right: 94, top: '77%', height: '11%' }
+      ],
+      xAxis: [
+        { type: 'value', gridIndex: 0, boundaryGap: [0, 0.01], max: 195000 },
+        { type: 'value', gridIndex: 1, boundaryGap: [0, 0.01], max: 18, interval: 3 },
+        { type: 'value', gridIndex: 2, boundaryGap: [0, 0.01], max: 12, interval: 2 }
+      ],
+      yAxis: [
+        {
+          type: 'category', gridIndex: 0, inverse: true,
+          data: [
+            '城镇居民人均可支配收入',
+            '农村居民人均可支配收入',
+            '城镇居民人均消费支出',
+            '农村居民人均消费支出',
+            '人均GDP'
+          ],
+          axisLabel: YLABEL
+        },
+        {
+          type: 'category', gridIndex: 1, inverse: true,
+          data: ['公共图书馆（个）'],
+          axisLabel: YLABEL
+        },
+        {
+          type: 'category', gridIndex: 2, inverse: true,
+          data: ['医院床位（万张）'],
+          axisLabel: YLABEL
+        }
+      ],
+      series: [
+        {
+          name: '杭州', type: 'bar', xAxisIndex: 0, yAxisIndex: 0,
+          data: [86640, 53565, 59484, 40047, 181732], barMaxWidth: 22, label: LABEL
+        },
+        {
+          name: '绍兴', type: 'bar', xAxisIndex: 0, yAxisIndex: 0,
+          data: [87605, 54535, 55806, 37572, 164314], barMaxWidth: 22, label: LABEL
+        },
+        {
+          name: '杭州', type: 'bar', xAxisIndex: 1, yAxisIndex: 1,
+          data: [15], barMaxWidth: 30, label: LABEL
+        },
+        {
+          name: '绍兴', type: 'bar', xAxisIndex: 1, yAxisIndex: 1,
+          data: [7], barMaxWidth: 30, label: LABEL
+        },
+        {
+          name: '杭州', type: 'bar', xAxisIndex: 2, yAxisIndex: 2,
+          data: [10.1], barMaxWidth: 30, label: LABEL
+        },
+        {
+          name: '绍兴', type: 'bar', xAxisIndex: 2, yAxisIndex: 2,
+          data: [3.0067], barMaxWidth: 30, label: LABEL
+        }
+      ],
+      graphic: [
+        {
+          type: 'text', left: 20, top: '12%', silent: true,
+          style: { text: '收入·消费·经济（2025年，元/年）', fill: '#333', fontSize: 14, fontWeight: 'bold', fontFamily: FONT }
+        },
+        {
+          type: 'text', left: 20, top: '58%', silent: true,
+          style: { text: '公共文化', fill: '#333', fontSize: 14, fontWeight: 'bold', fontFamily: FONT }
+        },
+        {
+          type: 'text', left: 20, top: '75%', silent: true,
+          style: { text: '医疗配套', fill: '#333', fontSize: 14, fontWeight: 'bold', fontFamily: FONT }
+        },
+        {
+          type: 'text', left: 20, bottom: '2%', silent: true,
+          style: {
+            text: '来源：杭州、绍兴两市《2025年国民经济和社会发展统计公报》。\n杭州公共图书馆含省级，杭州医院床位约为 10.1 万张。',
+            fill: '#666',
+            fontSize: 14,
+            fontFamily: FONT
+          }
+        }
+      ]
+    };
+
+    option.legend.textStyle={fontSize:15};myChart.setOption(option);
+    window.addEventListener('resize', function () { myChart.resize(); });
+  </script>
+</body>
+</html>

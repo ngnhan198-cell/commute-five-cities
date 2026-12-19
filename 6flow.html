@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>苏州—上海跨城通勤OD流向图</title>
+  <script src="echarts.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; background: #fff; }
+    #main { width: 100vw; height: 100vh; }
+  </style><style>html,body{margin:0;overflow:hidden;width:100%;height:100%}#main{width:100%;height:100%}html,body{background:#f2f2f2}</style>
+</head>
+<body>
+  <div id="main"></div>
+  <script>
+    const myChart = echarts.init(document.getElementById('main'),null,{renderer:'svg'});
+    const FONT = '"Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif';
+    const C = {
+      cream: '#FFE8D1',
+      apricot: '#FFB38A',
+      tomato: '#F2545B',
+      dusk: '#3D5A80',
+      navy: '#1B2A41'
+    };
+    function node(name, fill) {
+      return {
+        name: name,
+        itemStyle: { color: fill },
+        label: {
+          color: C.navy,
+          textShadowColor: C.cream,
+          textShadowBlur: 4,
+          fontWeight: 'bold'
+        }
+      };
+    }
+
+    // 数据：《2025长三角城市跨城通勤年度报告》（同济大学×智慧足迹，联通匿名手机信令，未经扩样）
+    // 流入上海市域 42615 人；流出上海市域 17677 人；入出比 2.41
+    const nodes = [
+      node('苏州市', C.apricot),
+      node('嘉兴市', C.apricot),
+      node('其他地区', C.apricot),
+      node('流入上海', C.tomato),
+      node('流出上海', C.dusk),
+      node('嘉定区', C.dusk),
+      node('青浦区', C.dusk),
+      node('中心城区', C.dusk),
+      node('其他郊区', C.dusk),
+      node('虹桥商务区', C.navy),
+      node('漕河泾开发区', C.navy),
+      node('张江高科技园区', C.navy),
+      node('陆家嘴', C.navy),
+      node('市北高新园区', C.navy),
+      node('中心城区其他', C.navy),
+      node('苏州', C.apricot),
+      node('嘉兴', C.apricot),
+      node('其他', C.apricot)
+    ];
+
+    const links = [
+      // 流入上海：按来源城市（图2 市域流入：苏州90.53% / 嘉兴7.67% / 其他1.80%）
+      { source: '苏州市', target: '流入上海', value: 38578 },
+      { source: '嘉兴市', target: '流入上海', value: 3264 },
+      { source: '其他地区', target: '流入上海', value: 773 },
+
+      // 流入上海：按上海工作片区（嘉定35.8% / 青浦24.4% / 中心城区32.27% / 其他郊区）
+      { source: '流入上海', target: '嘉定区', value: 15256 },
+      { source: '流入上海', target: '青浦区', value: 10398 },
+      { source: '流入上海', target: '中心城区', value: 13752 },
+      { source: '流入上海', target: '其他郊区', value: 3209 },
+
+      // 中心城区：5大核心商务区跨城通勤人数（图9）+ 其他
+      { source: '中心城区', target: '虹桥商务区', value: 6283 },
+      { source: '中心城区', target: '漕河泾开发区', value: 1183 },
+      { source: '中心城区', target: '张江高科技园区', value: 772 },
+      { source: '中心城区', target: '陆家嘴', value: 718 },
+      { source: '中心城区', target: '市北高新园区', value: 350 },
+      { source: '中心城区', target: '中心城区其他', value: 4446 },
+
+      // 流出上海：按目的地城市（图2 市域流出：苏州80.23% / 嘉兴15.40% / 其他4.37%）
+      { source: '流出上海', target: '苏州', value: 14181 },
+      { source: '流出上海', target: '嘉兴', value: 2722 },
+      { source: '流出上海', target: '其他', value: 774 }
+    ];
+
+    const option = {
+      textStyle: { fontFamily: FONT },
+      title: {
+        text: '苏州—上海跨城通勤OD流向图',
+        left: 'center',
+        textStyle: { fontFamily: FONT, color: C.navy }
+      },
+      tooltip: {
+        trigger: 'item',
+        triggerOn: 'mousemove',
+        textStyle: { fontFamily: FONT, color: C.navy }
+      },
+      graphic: [{
+        type: 'text',
+        left: 16,
+        bottom: 12,
+        silent: true,
+        style: {
+          text: '数据来源：《2025长三角城市跨城通勤年度报告》（同济大学建筑与城市规划学院 × 智慧足迹数据科技）',
+          fill: C.navy,
+          font: '9px ' + FONT
+        }
+      }],
+      series: {
+        type: 'sankey',
+        layout: 'none',
+        emphasis: { focus: 'adjacency' },
+        data: nodes,
+        links: links,
+        left: 20,
+        right: 130,
+        top: 90,
+        bottom: 40,
+        nodeWidth: 16,
+        nodeGap: 12,
+        label: {
+          fontFamily: FONT,
+          fontSize: 12,
+          color: C.navy,
+          textShadowColor: C.cream,
+          textShadowBlur: 4,
+          fontWeight: 'bold'
+        },
+        lineStyle: { color: 'gradient', opacity: 0.45, curveness: 0.5 }
+      }
+    };
+
+    myChart.setOption(option);
+  </script>
+</body>
+</html>

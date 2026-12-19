@@ -1,0 +1,49 @@
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:Pix;src:url(pixel.woff)}@font-face{font-family:Uni;src:url(unifont.otf)}*{font-family:Pix,Uni,monospace!important}canvas{image-rendering:pixelated}body{margin:0}svg{display:block;shape-rendering:crispEdges;width:100%;height:100vh}</style><style>html,body{margin:0;overflow:hidden;width:100%;height:100%}#main{width:100%;height:100%}</style><svg viewBox="0 0 680 260"></svg><script>const cases=[
+['轨道接驳','沪苏两条 11 号线，在花桥相接','苏州 11 号线','上海 11 号线','到了花桥，怎样换乘另一条 11 号线？','沿空中连廊换乘，免去二次安检。','2023 年 6 月 24 日 · 花桥站','两线通过 <b>3 条空中连廊</b>相连，东西两侧换乘通道均可免安检换乘。','使用无感换乘专用通道，需在指定地铁 App 中开通相应服务。'],
+['定制快巴','环京居住点，接入直达北京的快巴','环京居住区','北京就业区','从不同小区出发，途中还要辗转换乘。','就近上车，沿定制线路直达就业区。','北京市交通委员会 · 2026 年 6 月','京津冀定制快巴有 <b>12 条主线、58 条支线</b>，日均客运量超过 1 万人次。跨省通勤者平均节省 <b>30–40 分钟</b>。','节省时间为公布的平均值，个人行程会有差异。'],
+['租赁住房','上海临港，把家安在园区附近','原住处','就业园区','工作在园区，家却在长长的通勤线另一端。','园区附近有了租赁住房，搬近的人可以步行上班。','上海临港「宸寓」· 截至 2024 年 12 月','上市房源 <b>4,000 余套</b>，累计服务约 500 家企业、7,600 余人。','短线表示就近居住的可能，实际搬迁人数和通勤距离未在这里统计。'],
+['本地就业','燕郊创新园，让岗位离家更近','三河住处','北京','住在三河，工作机会集中在北京。','企业入驻燕郊后，有人从家步行就能到公司。','燕郊创新园 · 员工个案','园区已有 <b>十余家创新企业</b>入驻。一位 2023 年随公司迁到燕郊的员工，住处距公司<b>不到 1 公里</b>，每天步行上下班。','距离来自一位员工的经历，其他人仍可能跨城工作。'],
+['医保共享','青浦、吴江、嘉善，跨城就医少一步','参保地','异地医院','异地就医结算，原先有些情形需要先备案。','三地扩大免备案范围，符合条件可直接结算。','长三角一体化示范区 · 2021 年 5 月 28 日','三地实现异地就医结算全领域免备案。当时覆盖 <b>85 家医疗机构</b>，惠及 <b>230 余万参保人员</b>。','以上为 2021 年公布的实施范围与数据。']
+]
+let seed,frame,active=-1
+const rand=()=>((seed=seed*16807%2147483647)/2147483647),rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const rect=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}"/>`,circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,line=(d,c,w=3,a='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none" ${a}/>`,group=(x,y,s,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`
+const ink='#141e40',gold='#ffcb83',mint='#0d9b86'
+function tower(x,y,w,h,c,lit=.36){
+let n=Math.floor(w/10),m=Math.floor(h/13)
+return group(x,y-h,rect(w*.2,-6,w*.6,7,c)+rect(0,0,w,h,c)+rect(w*.74,0,w*.26,h,'#0d173638')+rep(m,j=>rep(n,i=>rect(3+i*10,5+j*13,5,5,rand()<lit?(rand()<.5?gold:'#ffe1ae'):'#465585'))))}
+function train(bus=false){
+return rect(0,0,110,34,bus?gold:'#f8e8d5',9)+rect(0,24,110,5,bus?'#d97351':'#ed805f')+rep(6,i=>rect(5+i*17,5,14,15,ink,3))+circle(19,34,6,ink)+circle(91,34,6,ink)+rect(104,21,6,4,'white')}
+function clinic(){return rect(0,0,48,48,'#e3e5eb',3)+rect(18,8,12,32,'#d95250')+rect(8,18,32,12,'#d95250')}
+const label=(x,y,t,c='#fff3db')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="23" fill="#16294e">${t}</text>`
+function walk(t){
+let a=Math.sin(t*48)*8
+return circle(0,-42,7,gold)+line('M0 -31V-17',mint,13)+line(`M0 -17L${a} -3M0 -17L${-a} -3M0 -30l${a} 10M0 -30l${-a} 10`,gold,5)}
+function scene(i,t){
+seed=41
+let ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},a=ease((t-.16)*3.6),b=ease((t-.44)*1.85),d=cases[i],fade=(v,s)=>`<g opacity="${v}">${s}</g>`
+let s=''
+s+=label(90,240,d[2])+label(590,240,d[3])+line('M40 200H640','#5f7199',2)
+let route=(x,z,p)=>line('M'+x+' 197H'+(x+(z-x)*p),mint,6)
+if(i===0){
+s+=group(22,154,train())+group(548,154,train())+label(340,46,'花桥站',gold)
+for(let j=0;j<3;j++)s+=rect(144,146+j*19,392*a,10,j===2?mint:'#789abc',4)
+s+=fade(a,label(340,94,'3 条空中连廊'))+group(148+b*385,184,walk(b))
+}else{
+s+=tower(51,194,78,100,ink)+tower(553,194,78,134,ink)
+if(i===1){
+s+=line('M115 194L225 67H426L561 194','#96a0bd',3,'stroke-dasharray="7 9"')+route(130,551,a)
+for(let j=0;j<3;j++)s+=circle(143+(1-a)*j*30,177-(1-a)*(80-j*28),6,gold)
+s+=group(115+338*b,154,train(true))+label(330,50,'原有绕行路线')+fade(a,label(342,134,'定制快巴',mint))
+}else if(i===4){
+s+=group(567,72,clinic())+fade(1-a,line('M128 194L340 86L552 194',gold)+circle(340,86,10,gold)+label(340,59,'先办备案'))+route(130,555,a)+fade(a,label(340,93,'免备案直接结算',mint))+group(125+343*b,131,rect(0,0,85,51,gold,6)+rect(0,10,85,9,ink)+rect(9,28,15,11,'white',2)+rect(33,29,40,3,ink))
+}else{
+let house=i===2,x=house?382:222,l=house?414:125,z=house?549:256
+s+=line('M125 159Q340 -66 555 159','#8997b8',3,'stroke-dasharray="7 9"')+label(340,36,'跨城通勤','#c9d1ea')
+s+=fade(a,tower(x,194,68,85,ink,.89)+label(x+34,90,house?'宸寓':'创新园',gold))+route(l,z,a)+fade(a,group(l+(z-l)*b,194,walk(b)))
+}
+}
+return s}
+ const svg=document.querySelector("svg"),start=performance.now()
+ function tick(now){let t=Math.min(1,(now-start)/4600);svg.innerHTML=scene(1,t);if(t<1)requestAnimationFrame(tick)}
+ requestAnimationFrame(tick)</script>
