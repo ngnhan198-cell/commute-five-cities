@@ -9,3 +9,16 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}main{pos
 
 .plotPane{overflow:hidden;contain:paint;isolation:isolate}
 .plotPane iframe{display:block;position:absolute;inset:0 auto auto 0;border:0;transform-origin:0 0;background:transparent}
+
+.plotPane{background:white}
+.plotTool{z-index:8;display:flex;align-items:center;justify-content:center;gap:11px;background:#fff;border:3px solid #101726;box-shadow:3px 3px #101726;font-size:22px;line-height:1;padding:0;white-space:nowrap}
+.plotTool:before{content:'';width:17px;height:17px;border:3px solid #111;clip-path:polygon(0 0,40% 0,40% 38%,60% 38%,60% 0,100% 0,100% 40%,62% 40%,62% 60%,100% 60%,100% 100%,60% 100%,60% 62%,40% 62%,40% 100%,0 100%,0 60%,38% 60%,38% 40%,0 40%)}
+.plotTool:hover,.plotTool:focus-visible{background:#ffe370}
+.plotTool:active{translate:2px 2px;box-shadow:none}
+.plotShade{background:#0a163bef;z-index:100;cursor:zoom-out}
+.largePlot{z-index:102;outline:4px solid #aefa2d;touch-action:pinch-zoom}
+#stage:has(.largePlot) .plotTool:before{display:none}
+#stage:has(.largePlot)>:not(.largePlot,.plotShade,.plotTool){visibility:hidden}
+#stage .hand{animation:signal 1.25s ease-in-out infinite;transform-origin:55% 55%}
+@keyframes signal{0%,100%{transform:scale(1)}48%{transform:translate(-4px,-4px) scale(1.16);filter:brightness(1.14) drop-shadow(0 0 6px #ffe243)}}
+@media(prefers-reduced-motion:reduce){#stage .hand{animation:none;filter:drop-shadow(0 0 5px gold)}}

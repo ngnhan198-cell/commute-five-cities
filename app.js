@@ -9,7 +9,7 @@ onresize=fit;fit()
 function pos(e){let r=stage.getBoundingClientRect();return rot?[(e.clientY-r.top)/scale,(r.right-e.clientX)/scale]:[(e.clientX-r.left)/scale,(e.clientY-r.top)/scale]}
 let start,lock=0
 function gesture(dx,dy){
- if(!slide)return
+ if(closePlot||!slide)return
  if(key==='6-6'?dx < -42 && -dx>Math.abs(dy):dy < -42 && -dy>Math.abs(dx))slide()
 }
 stage.onpointerdown=e=>{start=pos(e)}
@@ -20,9 +20,11 @@ onwheel=e=>{
  if(delta<=0)return
  const t=performance.now(),idle=t-lock>170
  lock=t
- if(slide&&idle)slide()
+ if(!closePlot&&slide&&idle)slide()
 }
-onkeydown=e=>{if(e.key==='Escape')$('#back').click()}
+let closePlot=null
+onkeydown=e=>{if(e.key==='Escape'){if(closePlot)closePlot();else $('#back').click()}}
+addEventListener('popstate',()=>closePlot?.(false))
 $('#back').onclick=()=>go(stack.pop()||'1-1',true)
 $('#home').onclick=()=>{stack.length=0;go('1-1',true)}
 const profile={'1-3':[[0,5,6],8,10,[9],[2,3,4,7]],'2-1':[[0,5,11],7,10,[8,9],[2,3,4,6]],'3-1':[[0,8,10],12,7,[5,6,9],[2,3,4,11]],'5-1':[[0,7,12],9,11,[10],[2,3,4,5,6,8]]}
@@ -60,7 +62,7 @@ async function go(id,back=false,skip=false){
  if(id==='1-11'||id==='1-13'||id==='4-2'||id==='6-6')needs.push(next)
  await Promise.all(needs.map(warm))
  if(token!==pending)return
- if(!back&&key)stack.push(key)
+ if(closePlot)closePlot();if(!back&&key)stack.push(key)
  key=id;slide=null;start=null
  const old=stage.cloneNode(false)
  old.removeAttribute('id');old.className='previous';old.inert=true
@@ -168,6 +170,37 @@ async function run(id,v,skip){
  let origin
  doc?.addEventListener('touchstart',e=>{origin=e.touches[0]},{passive:true})
  doc?.addEventListener('touchend',e=>{let t=e.changedTouches[0];if(origin&&t)gesture(t.clientX-origin.clientX,t.clientY-origin.clientY);origin=null},{passive:true})
+ // Resize the live view without reloading its chart or resetting its selection.
+ const policy=name.startsWith('policy')
+ const tool=node('button',[b.x+b.w/2-83,policy?b.y-200:b.y-(name==='bubble'?63:52),166,38],'plotTool')
+ tool.textContent='放大查看'
+ const originalPane=pane.style.cssText,originalFrame=f.style.cssText,originalTool=tool.style.cssText
+ let shade
+ function restore(back=true){
+  if(!shade)return
+  shade.remove();shade=null;closePlot=null
+  pane.classList.remove('largePlot')
+  pane.style.cssText=originalPane;f.style.cssText=originalFrame
+  tool.style.cssText=originalTool;tool.textContent='放大查看'
+  document.querySelector('nav').inert=false
+  tool.focus({preventScroll:true})
+  if(back&&history.state?.plot)history.back()
+ }
+ tool.onclick=()=>{
+  if(shade){restore();return}
+  shade=node('div',[0,0,1366,768],'plotShade')
+  shade.onclick=()=>restore()
+  closePlot=restore
+  document.querySelector('nav').inert=true
+  pane.classList.add('largePlot')
+  Object.assign(pane.style,{left:'23px',top:policy?'128px':'69px',width:'1320px',height:policy?'514px':'680px'})
+  Object.assign(f.style,{width:'100%',height:'100%',transform:'none'})
+  tool.textContent='← 返回原页'
+  Object.assign(tool.style,{left:'1140px',top:'8px',width:'204px',height:'52px',zIndex:104})
+  history.pushState({plot:true},'')
+ }
+ doc?.addEventListener('keydown',ev=>{if(ev.key==='Escape')restore()})
+ pane.tool=tool
  return pane}
  async function graph(n,m,name){
  const {x,y,w,h}=D[id][n];img(n,'pop')
@@ -176,7 +209,7 @@ async function run(id,v,skip){
  const b=plotBox({x,y,w,h})
  let f=await embed(c+name,b)
  if(id==='3-7'){
- await wait(350);let sw=img(3,'hand');await click('切换生活成本图',D[id][3],D[id][n]);sw.remove();const prior=f;f=await embed('3cost',b);prior.remove()}
+ await wait(350);let sw=img(3,'hand');await click('切换生活成本图',D[id][3],D[id][n]);sw.remove();const prior=f;prior.tool.disabled=true;f=await embed('3cost',b);prior.tool.remove();prior.remove()}
  }
  function hidden(list){show(list);hit('查看隐藏剧情',D[id][list[0]],()=>go(next))}
  
@@ -185,7 +218,7 @@ async function run(id,v,skip){
  img(0);let fast=hit('直接显示全部',[0,0,1366,768],()=>go(id,true,true))
  img(1,skip?'':'pop');warm('1-2')
  if(skip)show([6,5,7],'');else{await wait(400);for(let i of [6,5,7])await type(i)}
- show([3,2]);img(4,'hand');fast.remove();hit('邮件',[510,474,365,205],()=>go(next));hit('进入',D[id][2],()=>go(next))
+ img(3,'pop');img(2,'hand');img(4,'hand');fast.remove();hit('邮件',[510,474,365,205],()=>go(next));hit('进入',D[id][2],()=>go(next))
  }else if(id==='1-2'){
  show([0,3],'');await type(5);show([1,4,6,7,8,9,10,11,12,13,14,2,15])
  stage.append($('#china').content.cloneNode(true))

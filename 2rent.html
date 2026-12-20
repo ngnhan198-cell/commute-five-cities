@@ -8,7 +8,7 @@
   <style>
     html, body { margin: 0; padding: 0; }
     #main { width: 100vw; height: 100vh; }
-  </style><style>html,body{margin:0;overflow:hidden;width:100%;height:100%}#main{width:100%;height:100%}html,body{background:#f2f2f2}</style>
+  </style><style>html,body{margin:0;overflow:hidden;width:100%;height:100%}#main{width:100%;height:100%}html,body{background:#fff}</style>
 </head>
 <body>
   <div id="main"></div>
@@ -36,52 +36,54 @@
       legend: { top: 38 },
       tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
       grid: [
-        { left: 56, right: 92, top: '19%', height: '27%' },
-        { left: 56, right: 92, top: '60%', height: '27%' }
+        { left: 65, right: 34, top: '19%', height: '27%' },
+        { left: 65, right: 34, top: '60%', height: '27%' }
       ],
       xAxis: [
-        { type: 'category', gridIndex: 0, data: ['2021', '2022', '2023', '2024', '2025', '2026'], axisLabel: { fontSize: 10 } },
-        { type: 'category', gridIndex: 1, data: ['2021', '2022', '2023', '2024', '2025', '2026'], axisLabel: { fontSize: 11 } }
+        { type: 'category', gridIndex: 0, data: ['2021', '2022', '2023', '2024', '2025', '2026'], axisLabel: { fontSize: 13 } },
+        { type: 'category', gridIndex: 1, data: ['2021', '2022', '2023', '2024', '2025', '2026'], axisLabel: { fontSize: 13 } }
       ],
       yAxis: [
-        { type: 'value', gridIndex: 0, axisLabel: { fontSize: 10 } },
-        { type: 'value', gridIndex: 1, axisLabel: { fontSize: 10 } }
+        { type: 'value', gridIndex: 0, axisLabel: { fontSize: 13 } },
+        { type: 'value', gridIndex: 1, axisLabel: { fontSize: 13 } }
       ],
       labelLayout: { moveOverlap: 'shiftY', hideOverlap: false },
       series: [
         {
           name: '乐山租金', type: 'line', xAxisIndex: 0, yAxisIndex: 0,
           data: [{ value: 978, label: { position: 'bottom' } }, { value: 995.83, label: { position: 'bottom' } }, { value: 957.5, label: { position: 'bottom' } }, { value: 970.42, label: { position: 'bottom' } }, { value: 896.83, label: { position: 'bottom' } }, { value: 810, label: { position: 'bottom' } }],
-          lineStyle: { width: 2, color: '#5470c6' }, itemStyle: { color: '#5470c6' },
-          label: { show: true, distance: 8, fontSize: 10 }
+          lineStyle: { width: 2.6, color: '#365fc3' }, itemStyle: { color: '#365fc3' },
+          label: { show: true, distance: 8, fontSize: 13 }
         },
         {
           name: '成都租金', type: 'line', xAxisIndex: 0, yAxisIndex: 0,
           data: [{ value: 1653.55, label: { position: 'top' } }, { value: 1558.17, label: { position: 'top' } }, { value: 1580, label: { position: 'top' } }, { value: 1583.17, label: { position: 'top' } }, { value: 1503.58, label: { position: 'top' } }, { value: 1483.25, label: { position: 'top' } }],
-          lineStyle: { width: 2, color: '#91cc75' }, itemStyle: { color: '#91cc75' },
-          label: { show: true, distance: 8, fontSize: 10 }
+          lineStyle: { width: 2.6, color: '#43944a' }, itemStyle: { color: '#43944a' },
+          label: { show: true, distance: 8, fontSize: 13 }
         },
         {
           name: '乐山房价', type: 'line', xAxisIndex: 1, yAxisIndex: 1,
           data: [{ value: 5900, label: { position: 'bottom' } }, { value: 5444, label: { position: 'bottom' } }, { value: 5466, label: { position: 'bottom' } }, { value: 5585, label: { position: 'bottom' } }, { value: 4717, label: { position: 'bottom' } }, { value: 4541, label: { position: 'bottom' } }],
-          lineStyle: { width: 2, type: 'dashed', color: '#5470c6' }, itemStyle: { color: '#5470c6' },
-          label: { show: true, distance: 8, fontSize: 10 }
+          lineStyle: { width: 2.6, type: 'dashed', color: '#365fc3' }, itemStyle: { color: '#365fc3' },
+          label: { show: true, distance: 8, fontSize: 13 }
         },
         {
           name: '成都房价', type: 'line', xAxisIndex: 1, yAxisIndex: 1,
           data: [{ value: 13995, label: { position: 'top' } }, { value: 15293, label: { position: 'top' } }, { value: 14401, label: { position: 'top' } }, { value: 13516, label: { position: 'top' } }, { value: 12995, label: { position: 'top' } }, { value: 12082, label: { position: 'top' } }],
-          lineStyle: { width: 2, type: 'dashed', color: '#91cc75' }, itemStyle: { color: '#91cc75' },
-          label: { show: true, distance: 8, fontSize: 10 }
+          lineStyle: { width: 2.6, type: 'dashed', color: '#43944a' }, itemStyle: { color: '#43944a' },
+          label: { show: true, distance: 8, fontSize: 13 }
         }
       ],
       graphic: [
         {
           type: 'text', left: 20, bottom: 12, silent: true,
-          style: { text: '数据来源：58同城租房频道；58同城、安居客房价频道', fill: '#666', fontSize: 10, fontFamily: FONT }
+          style: { text: '数据来源：58同城租房频道；58同城、安居客房价频道', fill: '#666', fontSize: 13, fontFamily: FONT }
         }
       ]
     };
 
+    option.title[0].left='center'
+    option.series.forEach(s=>{s.label.color='#14213b';s.label.fontSize=14})
     myChart.setOption(option);
     window.addEventListener('resize', function () { myChart.resize(); });
   </script>

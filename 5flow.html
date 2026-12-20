@@ -8,12 +8,12 @@
   <style>
     html, body { margin: 0; padding: 0; background: #fff; }
     #main { width: 100vw; height: 100vh; }
-  </style><style>html,body{margin:0;overflow:hidden;width:100%;height:100%}#main{width:100%;height:100%}html,body{background:#f2f2f2}</style>
+  </style><style>html,body{margin:0;overflow:hidden;width:100%;height:100%}#main{width:100%;height:100%}html,body{background:#fff}</style>
 </head>
 <body>
   <div id="main"></div>
   <script>
-    const myChart = echarts.init(document.getElementById('main'),null,{renderer:'svg'});
+    const myChart = echarts.init(document.getElementById('main'),null,{renderer:'svg'});window.addEventListener('resize',()=>myChart.resize());
     const FONT = '"Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif';
     const C = {
       cream: '#FFE8D1',
