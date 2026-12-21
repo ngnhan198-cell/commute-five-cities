@@ -143,7 +143,9 @@ async function run(id,v,skip){
  function finish(bit){
  done[c]=(done[c]||0)|bit
  let both=done[c]===3
- hit(both?'解锁【全国视角】':bit===1?'查看【租房线】':'返回体验通勤线',[1060,657,285,82],()=>go(both?'0-1':bit===1?B:A),true)}
+ // The Beijing cost window extends to y=692 on the 768px stage.
+ const button=hit(both?'解锁【全国视角】':bit===1?'查看【租房线】':'返回体验通勤线',[1098,id==='3-7'?702:690,246,54],()=>go(both?'0-1':bit===1?B:A),true)
+ button.classList.add('routeEnd')}
  async function deposit(){
   const bank=D[id][3],slot=bank.x+bank.w*.5,top=bank.y+12
   const chute=node('div',[0,0,1366,top],'chute')
@@ -178,7 +180,8 @@ async function run(id,v,skip){
  }
  async function embed(name,b,width=950,park=false){
  if(name.endsWith('poi'))width=1040
- const pane=node('div',b,'plotPane');pane.hidden=park
+ const policy=name.startsWith('policy')
+ const pane=node('div',b,policy?'plotPane policyPane':'plotPane');pane.hidden=park
  let f=document.createElement('iframe');pane.append(f);f.scrolling='no';f.style.visibility='hidden';f.title=name;let ratio=Math.max(width/b.w,1);f.style.width=b.w*ratio+'px';f.style.height=Math.floor(b.h*ratio)+'px';f.style.transform='scale('+1/ratio+')'
  await new Promise(r=>{f.onload=r;f.src=name+'.html'});check()
  f.style.visibility='visible';f.className='fade';const doc=f.contentDocument
@@ -187,8 +190,7 @@ async function run(id,v,skip){
  doc?.addEventListener('touchstart',e=>{origin=e.touches[0]},{passive:true})
  doc?.addEventListener('touchend',e=>{let t=e.changedTouches[0];if(origin&&t)gesture(t.clientX-origin.clientX,t.clientY-origin.clientY);origin=null},{passive:true})
  // Resize the live view without reloading its chart or resetting its selection.
- const policy=name.startsWith('policy')
- const tool=node('button',[b.x+b.w/2-83,policy?b.y-200:b.y-(name==='bubble'?63:52),166,38],'plotTool')
+ const tool=node('button',[b.x+b.w/2-83,policy?b.y-180:b.y-(name==='bubble'?63:52),166,38],'plotTool')
  tool.textContent='放大查看'
  const originalPane=pane.style.cssText,originalFrame=f.style.cssText,originalTool=tool.style.cssText
  let shade
