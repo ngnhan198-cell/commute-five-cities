@@ -167,7 +167,7 @@ async function run(id,v,skip){
  for(let list of lists){
  let prompt=node('span',left?[630,700,106,56]:[574,695,218,62],left?'hint':'swipeHint')
  if(left)prompt.textContent='←'
- else prompt.innerHTML='<svg viewBox="0 0 48 64" aria-hidden="true"><path fill="#fff" stroke="#101832" stroke-width="3" d="M14 35V6H24V26H31V29H38V32H44V49H40V55H36V60H17V55H13V50H9V44H5V32H10Z"/></svg><span>向下滑动 ↓</span>'
+ else prompt.innerHTML='<svg viewBox="0 0 48 64" aria-hidden="true"><path fill="#fff" stroke="#101832" stroke-width="3" d="M14 35V6H24V26H31V29H38V32H44V49H40V55H36V60H17V55H13V50H9V44H5V32H10Z"/></svg><span>向上滑动 ↑</span>'
  await new Promise(resolve=>{slide=resolve})
  check();slide=null;prompt.remove();if(road)road.style.clipPath='inset(0 0 '+(50-lists.indexOf(list)*25)+'% 0)';show(list,left?'left':'up');await wait(320)}}
  // Measure the straight inner edges, excluding the wider title and speech tail.

@@ -28,8 +28,8 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}main{pos
 .mapTab[aria-pressed=true]{background:#aff532}
 .mapTab.loading:after{content:'…'}
 .swipeHint{display:flex;align-items:center;justify-content:center;gap:12px;font-size:23px;pointer-events:none;background:#102451ec;color:white;border:3px solid white;box-shadow:3px 3px #10172b;z-index:7}
-.swipeHint svg{position:static;width:31px;height:41px;opacity:1;animation:swipeDown 1.45s infinite}
-@keyframes swipeDown{0%{transform:translateY(-10px);opacity:0}20%{opacity:1}75%{opacity:1;transform:translateY(9px)}100%{opacity:0;transform:translateY(9px)}}
+.swipeHint svg{position:static;width:31px;height:41px;opacity:1;animation:swipeUp 1.45s infinite}
+@keyframes swipeUp{0%,12%{transform:translateY(10px);opacity:0}24%{transform:translateY(10px);opacity:1}72%{transform:translateY(-10px);opacity:1}86%,100%{transform:translateY(-10px);opacity:0}}
 .demoCursor{z-index:7;transform-origin:12% 8%;animation:tapBubble 1.7s infinite}
 @keyframes tapBubble{0%,100%{transform:translate(45px,36px);opacity:.6}42%,72%{transform:translate(0);opacity:1}54%{transform:scale(.76);filter:drop-shadow(0 0 9px #ffce19)}}
 .skipIdentity{z-index:7;background:transparent;border:none}
