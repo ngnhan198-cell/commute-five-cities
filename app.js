@@ -37,10 +37,10 @@ const flow={'1-8':[[0],[3,4,5],10,[6,11,9,12],7,13],'2-6':[[0],[3,4,5],11,[6,12,
 const charts={'1-7':[[1,2],[7,9],[8,12],3,13,[[10,11]]],'2-5':[[0],[7,9],[8,12],3,13,[[10,11]]],'3-5':[[0],[6,8],[7,11],3,12,[[9,10]]],'6-4':[[0],[5,7],[6,9],13,14,[[8,12],[10,11]]],'6-9':[[0],[1,3],[2,5],8,9,[[4,10],[6,7]]]}
 const rent={'1-9':[[1],[3,5],[6,7],2,4],'2-7':[[0],[3,7],[5,8],2,4],'3-7':[[0],[2,4],[5,6],1,3],'5-6':[[0],[3,5],[6,7],2,4],'1-10':[[2,8],[],[4,9],3,10],'2-8':[[0,9],[],[3,7],2,8],'5-7':[[0,7],[],[3,4,5,6],1,8]}
 const cancel=Symbol()
-const skyLayers=new Set('1-2-0 1-3-0 1-8-0 1-11-0 1-12-0 1-13-0 1-14-0 1-15-6 1-16-0 1-17-0 1-18-0 1-19-0 1-20-0 2-1-0 3-1-0 3-6-0 3-6-1 4-1-0 4-2-0 4-3-0 5-1-0 5-5-0 6-1-0 6-5-0'.split(' '))
+const skyLayers=new Set('1-2-0 1-3-0 1-8-0 1-11-0 1-12-0 1-13-0 1-14-0 1-15-6 1-16-0 1-17-0 1-18-0 1-19-0 1-20-0 2-1-0 3-1-0 3-6-0 3-6-1 4-1-0 4-2-0 4-3-0 4-4-0 5-1-0 5-5-0 6-1-0 6-5-0'.split(' '))
 function layerURL(page,i){
  const layer=page+'-'+i
- return skyLayers.has(layer)?'sky.png':'assets/'+layer+'.png'
+ return skyLayers.has(layer)?'sky.png':'assets/'+layer+'.png'+(page==='1-1'?'?intro=2':'')
 }
 const cache=new Map()
 function warm(page){
@@ -81,7 +81,7 @@ async function go(id,back=false,skip=false){
  }
  if(id==='1-2')for(const city in profile)warm(city)
  if(profile[id])warm(c+'-'+({1:9,2:7,3:7,5:6,6:6})[c])
- warm('4-1')
+ warm('4-1');if(id==='4-2')warm('4-4')
 }
 async function run(id,v,skip){
  const [c,p]=id.split('-').map(Number),next=c+'-'+(p+1),A=c===1?'1-4':c+'-2',B=c+'-'+({1:9,2:7,3:7,5:6,6:6})[c]
@@ -96,7 +96,7 @@ async function run(id,v,skip){
  if(calendar&&page==='2-4')Object.assign(e.style,{left:'345px',top:'-16px',width:'157px',height:'157px'})
  e.src=calendar?'calendar.gif':layerURL(page,i);e.alt=a.txt
  for(let [x,y,w,h] of a.red)setTimeout(()=>{if(!e.isConnected)return
- let z=e.cloneNode();z.className='em';let l=x-a.x,t=y-a.y;z.style.clipPath='inset('+[t,a.w-l-w,a.h-t-h,l].map(n=>n+'px').join(' ')+')';z.style.transformOrigin=(l+w/2)+'px '+(t+h/2)+'px';stage.append(z);setTimeout(()=>z.remove(),800)},cls==='type'?2000:480)
+ let z=e.cloneNode();z.className='em';let l=x-a.x,t=y-a.y;z.style.clipPath='inset('+[t,a.w-l-w,a.h-t-h,l].map(n=>n+'px').join(' ')+')';z.style.transformOrigin=(l+w/2)+'px '+(t+h/2)+'px';stage.append(z);setTimeout(()=>z.remove(),800)},cls==='typingIntro'?880:cls==='type'?2000:480)
  return e}
  const show=(list,cl='pop',page=id)=>list.map(i=>img(i,cl,page))
  function hit(label,b,cb,visible=false){
@@ -217,8 +217,26 @@ async function run(id,v,skip){
  if(id==='1-1'){
  img(0);let fast=hit('直接显示全部',[0,0,1366,768],()=>go(id,true,true))
  img(1,skip?'':'pop');warm('1-2')
- if(skip)show([6,5,7],'');else{await wait(400);for(let i of [6,5,7])await type(i)}
- img(3,'pop');img(2,'hand');img(4,'hand');fast.remove();hit('邮件',[510,474,365,205],()=>go(next));hit('进入',D[id][2],()=>go(next))
+ if(skip)show([4,6,5],'')
+ else{
+  await wait(410)
+  for(const i of [4,6,5]){
+   const line=img(i,'typingIntro'),{txt}=D[id][i]
+   const [first,second]=txt.trim().split(/\n+/)
+   for(let row=0;row<2;row++){
+    const count=(row?second:first).length
+    for(let step=0;step<=count;step++){
+     const cut=step/count*100
+     line.style.clipPath=row?'polygon(0 0,100% 0,100% 50%,'+cut+'% 50%,'+cut+'% 100%,0 100%)':'inset(0 '+(100-cut)+'% 50% 0)'
+     await wait(45)
+    }
+    await wait(135)
+   }
+   line.style.clipPath='none'
+  }
+ }
+ img(2,'pop');img(3,'hand');fast.remove()
+ hit('邮件',[915,530,230,165],()=>go(next))
  }else if(id==='1-2'){
  show([0,3],'');await type(5);show([1,4,6,7,8,9,10,11,12,13,14,2,15])
  stage.append($('#china').content.cloneNode(true))
@@ -308,11 +326,45 @@ async function run(id,v,skip){
  img(p===16?5:4,'pop');await type(p<=17?9:8);let g=p===16?7:6,glass=img(g,'hand');await click('放大镜',D[id][g]);glass.remove();show(p===16?[6,8]:p===17?[5,8,11,12]:[5,10]);await wait(400);ok('4-2')
  }else if(id==='4-2'){
  show([0,1],'')
+ const outcomes=[]
+ let count=0,ready=false,finishing=false
+ async function complete(){
+  if(!ready||count<2||finishing)return
+  finishing=true
+  img(38,'pop','4-3');img(39,'hand','4-3')
+  let finished=false,requested=false
+  hit('打开结尾邮件',[86,486,277,212],()=>{if(finished)go('4-4');else requested=true})
+  for(const reveal of outcomes){
+   if(v!==version)return
+   if(reveal())await sleep(210)
+  }
+  await sleep(370)
+  if(v!==version)return
+  finished=true
+  if(requested)go('4-4')
+ }
  for(let [j,group] of [[2,16,32],[3,18,26],[5,6,25],[8,9,10],[17,37,33]].entries()){
- show(group)
- for(let [k,t,u] of [[19,31,29],[20,34,34],[14,29,27],[15,28,26],[7,24,22],[13,27,25],[11,30,28],[12,23,21],[21,35,35],[22,36,36]].slice(2*j,2*j+2)){
- img(k,'pop');let e=img(t,'pop'),on=false;hit(D[id][t].txt,D[id][k],()=>{e.remove();on=!on;e=img(on?u:t,'fade',on?'4-3':id)})}
- await wait(350)}
+  show(group)
+  for(let [k,t,u] of [[19,31,29],[20,34,34],[14,29,27],[15,28,26],[7,24,22],[13,27,25],[11,30,28],[12,23,21],[21,35,35],[22,36,36]].slice(2*j,2*j+2)){
+   img(k,'pop');const label=img(t,'pop')
+   function reveal(){
+    if(!label.isConnected)return false
+    button.remove();label.remove();img(u,'fade','4-3');return true
+   }
+   const button=hit(D[id][t].txt,D[id][k],()=>{if(reveal()){count++;complete()}})
+   outcomes.push(reveal)
+  }
+  await wait(350)
+ }
+ ready=true;complete()
+ }else if(id==='4-4'){
+  show([0,2,4],'')
+  show([3,8],'fade');await wait(950)
+  show([1,5],'fade');await wait(950)
+  img(6,'pop');await wait(410)
+  const cursor=img(9,'hand')
+  await click('显示结语',D[id][9],D[id][6]);check()
+  cursor.remove();img(7,'fade')
  }
 }
 const calendar=new Image();calendar.src='calendar.gif'
