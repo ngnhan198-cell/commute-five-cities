@@ -22,3 +22,17 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}main{pos
 #stage .hand{animation:signal 1.25s ease-in-out infinite;transform-origin:55% 55%}
 @keyframes signal{0%,100%{transform:scale(1)}48%{transform:translate(-4px,-4px) scale(1.16);filter:brightness(1.14) drop-shadow(0 0 6px #ffe243)}}
 @media(prefers-reduced-motion:reduce){#stage .hand{animation:none;filter:drop-shadow(0 0 5px gold)}}
+
+#stage [hidden]{display:none!important}
+.mapTab{font-size:24px;background:#fafafa;border:3px solid #101826;box-shadow:3px 3px #101826}
+.mapTab[aria-pressed=true]{background:#aff532}
+.mapTab.loading:after{content:'…'}
+.swipeHint{display:flex;align-items:center;justify-content:center;gap:12px;font-size:23px;pointer-events:none;background:#102451ec;color:white;border:3px solid white;box-shadow:3px 3px #10172b;z-index:7}
+.swipeHint svg{position:static;width:31px;height:41px;opacity:1;animation:swipeDown 1.45s infinite}
+@keyframes swipeDown{0%{transform:translateY(-10px);opacity:0}20%{opacity:1}75%{opacity:1;transform:translateY(9px)}100%{opacity:0;transform:translateY(9px)}}
+.demoCursor{z-index:7;transform-origin:12% 8%;animation:tapBubble 1.7s infinite}
+@keyframes tapBubble{0%,100%{transform:translate(45px,36px);opacity:.6}42%,72%{transform:translate(0);opacity:1}54%{transform:scale(.76);filter:drop-shadow(0 0 9px #ffce19)}}
+.skipIdentity{z-index:7;background:transparent;border:none}
+.pressedOK{transform:translate(2px,3px);filter:brightness(.75)}
+#stage[aria-busy=true]{cursor:progress;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.demoCursor,.swipeHint svg{animation:none}}

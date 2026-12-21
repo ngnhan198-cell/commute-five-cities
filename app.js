@@ -10,7 +10,7 @@ function pos(e){let r=stage.getBoundingClientRect();return rot?[(e.clientY-r.top
 let start,lock=0
 function gesture(dx,dy){
  if(closePlot||!slide)return
- if(key==='6-6'?dx < -42 && -dx>Math.abs(dy):dy < -42 && -dy>Math.abs(dx))slide()
+ if(key==='6-6'?dx < -42 && -dx>Math.abs(dy):Math.abs(dy)>42 && Math.abs(dy)>Math.abs(dx))slide()
 }
 stage.onpointerdown=e=>{start=pos(e)}
 stage.onpointercancel=()=>start=null
@@ -60,7 +60,7 @@ async function go(id,back=false,skip=false){
  if(c===0||id==='4-1')needs.push('1-9')
  if(profile[id])needs.push('3-1')
  if(id==='1-11'||id==='1-13'||id==='4-2'||id==='6-6')needs.push(next)
- await Promise.all(needs.map(warm))
+ const loads=needs.map(warm);await loads[0];if(token===pending)stage.removeAttribute('aria-busy')
  if(token!==pending)return
  if(closePlot)closePlot();if(!back&&key)stack.push(key)
  key=id;slide=null;start=null
@@ -103,6 +103,7 @@ async function run(id,v,skip){
  let e=node('button',b,visible?'btn':'hit');e.ariaLabel=label;if(visible)e.textContent=label
  e.onclick=()=>{if(v===version)cb()};return e}
  function click(label,...boxes){return new Promise(resolve=>{let buttons=boxes.map(b=>hit(label,b,()=>{buttons.forEach(e=>e.remove());resolve()}))})}
+ let skipIdentity=false
  async function type(i){
  let {letters:L,x,y,w,h,rows}=D[id][i],e=img(i,'type')
  e.style.clipPath='inset(0 100% 0 0)'
@@ -114,7 +115,7 @@ async function run(id,v,skip){
     const X=l+(r-l+2)*j/steps,Y=Math.max(0,t-2),bottom=b+2
     const edge=overlay?20:0,top=overlay?30:0
     e.style.clipPath='polygon('+edge+'px '+top+'px,calc(100% - '+edge+'px) '+top+'px,calc(100% - '+edge+'px) '+Y+'px,'+X+'px '+Y+'px,'+X+'px '+bottom+'px,'+edge+'px '+bottom+'px)'
-    await wait(19)
+    if(!skipIdentity)await wait(19)
    }
   }
   e.style.clipPath=overlay?'inset(30px 20px 22px)':'none';return
@@ -125,11 +126,18 @@ async function run(id,v,skip){
  e.style.clipPath='polygon(0 0,100% 0,100% '+Y+'px,'+X+'px '+Y+'px,'+X+'px '+(b-y)+'px,0 '+(b-y)+'px)'
  await wait(L.length<16?76:28)}
  e.style.clipPath='none'}
- function ok(to=next){let b=D['4-1'][3];img(3,'pop','4-1');hit('OK',b,()=>go(to))}
+ function ok(to=next,b=D['4-1'][3]){
+  warm(to)
+  const art=img(3,'pop','4-1',b)
+  const trigger=hit('OK',[b.x-10,b.y-8,b.w+20,b.h+16],()=>{
+   trigger.disabled=true;art.className='pressedOK';stage.setAttribute('aria-busy','true');go(to)
+  })
+  trigger.style.touchAction='manipulation'
+ }
  function finish(bit){
  done[c]=(done[c]||0)|bit
  let both=done[c]===3
- hit(both?'解锁【全国视角】':bit===1?'查看【租房线】':'返回体验选项A',[1060,657,285,82],()=>go(both?'0-1':bit===1?B:A),true)}
+ hit(both?'解锁【全国视角】':bit===1?'查看【租房线】':'返回体验通勤线',[1060,657,285,82],()=>go(both?'0-1':bit===1?B:A),true)}
  async function deposit(){
   const bank=D[id][3],slot=bank.x+bank.w*.5,top=bank.y+12
   const chute=node('div',[0,0,1366,top],'chute')
@@ -151,7 +159,9 @@ async function run(id,v,skip){
  }
  async function steps(lists,left=false,road=null){
  for(let list of lists){
- let prompt=node('span',[630,700,106,56],'hint');prompt.textContent=left?'←':'↓'
+ let prompt=node('span',left?[630,700,106,56]:[574,695,218,62],left?'hint':'swipeHint')
+ if(left)prompt.textContent='←'
+ else prompt.innerHTML='<svg viewBox="0 0 48 64" aria-hidden="true"><path fill="#fff" stroke="#101832" stroke-width="3" d="M14 35V6H24V26H31V29H38V32H44V49H40V55H36V60H17V55H13V50H9V44H5V32H10Z"/></svg><span>向下滑动 ↓</span>'
  await new Promise(resolve=>{slide=resolve})
  check();slide=null;prompt.remove();if(road)road.style.clipPath='inset(0 0 '+(50-lists.indexOf(list)*25)+'% 0)';show(list,left?'left':'up');await wait(320)}}
  // Measure the straight inner edges, excluding the wider title and speech tail.
@@ -160,9 +170,9 @@ async function run(id,v,skip){
   const top=Math.ceil(h*.105)+2,bottom=Math.ceil(h*.049)+2
   return {x:x+left,y:y+top,w:w-left-right,h:h-top-bottom}
  }
- async function embed(name,b,width=950){
+ async function embed(name,b,width=950,park=false){
  if(name.endsWith('poi'))width=1040
- const pane=node('div',b,'plotPane')
+ const pane=node('div',b,'plotPane');pane.hidden=park
  let f=document.createElement('iframe');pane.append(f);f.scrolling='no';f.style.visibility='hidden';f.title=name;let ratio=Math.max(width/b.w,1);f.style.width=b.w*ratio+'px';f.style.height=Math.floor(b.h*ratio)+'px';f.style.transform='scale('+1/ratio+')'
  await new Promise(r=>{f.onload=r;f.src=name+'.html'});check()
  f.style.visibility='visible';f.className='fade';const doc=f.contentDocument
@@ -200,7 +210,7 @@ async function run(id,v,skip){
   history.pushState({plot:true},'')
  }
  doc?.addEventListener('keydown',ev=>{if(ev.key==='Escape')restore()})
- pane.tool=tool
+ pane.tool=tool;tool.hidden=park
  return pane}
  async function graph(n,m,name){
  const {x,y,w,h}=D[id][n];img(n,'pop')
@@ -247,11 +257,17 @@ async function run(id,v,skip){
  let [bg,t,g,body,choices]=profile[id];show(bg,'');await type(t);let glass=img(g,'hand')
  await click('放大镜',D[id][g]);glass.remove()
  const frame=c===3?img(5,'pop'):img(5,'pop','3-1',D[id][body[0]])
- await wait(390)
+ let fastForward
+ const skipped=new Promise(r=>fastForward=r)
+ const skipButton=hit('直接显示全部',[0,0,1366,768],()=>{skipIdentity=true;fastForward()})
+ skipButton.className='skipIdentity'
+ await Promise.race([wait(390),skipped])
  for(let i of body)if(D[id][i].txt)await type(i)
  if(c!==3)frame.setAttribute('aria-hidden','true')
- await wait(130)
- show(choices);hit('A',[901,385,183,165],()=>go(A));hit('B',[1085,385,190,165],()=>go(B))
+ if(!skipIdentity)await Promise.race([wait(130),skipped])
+ skipButton.remove()
+ if(skipIdentity)frame.className=''
+ show(choices,skipIdentity?'':'pop');hit('A',[901,385,183,165],()=>go(A));hit('B',[1085,385,190,165],()=>go(B))
  }else if(scrolls[id]){
  let [bg,...groups]=scrolls[id];show(bg,'')
  let road
@@ -285,9 +301,28 @@ async function run(id,v,skip){
  const b=plotBox({x,y,w,h})
  const cursor=c?[1135,542,84,110]:[931,566,75,89]
  let m=img(4,'hand','1-9',cursor);await click('显示图表',box,cursor);m.remove()
- await embed(c?'bubble':['','distance','separation','rail'][p],b)
- if(c){const okBox=[1200,696,131,61];img(3,'pop','4-1',okBox);hit('OK',okBox,()=>go('1-15'));return}
- ok(p===3?'1-11':next)
+ if(c)await embed('bubble',b)
+ if(c){ok('1-15',{x:1200,y:696,w:131,h:61});return}
+ const files=['distance','separation','rail'],views=[],tabs=[]
+ let selected=0,active=null
+ async function selectMap(i){
+  selected=i
+  tabs.forEach((t,k)=>{t.setAttribute('aria-pressed',String(i===k));t.classList.toggle('loading',k===i)})
+  views[i]??=embed(files[i],b,950,true)
+  const view=await views[i]
+  if(version!==v||i!==selected)return
+  if(active){active.hidden=true;active.tool.hidden=true}
+  active=view;view.hidden=false;view.tool.hidden=false
+  view.querySelector('iframe').contentDocument?.defaultView.dispatchEvent(new Event('resize'))
+  tabs[i].classList.remove('loading')
+ }
+ for(const [i,label] of ['通勤距离','职住分离度','轨道覆盖'].entries()){
+  const tab=hit(label,[374+208*i,12,199,49],()=>selectMap(i).catch(e=>{if(e!==cancel)console.error(e)}),true)
+  tab.className='mapTab';tabs.push(tab)
+ }
+ warm('1-11')
+ await selectMap(0);check()
+ ok('1-11')
  }else if(id==='1-11'||id==='1-13'){
  img(0);let groups=p===11?[[1,6],[3,7],[4,8],[5,9],[2,10]]:[[3,4],[5,6],[7,8]],left=groups.length
  for(let group of groups){
@@ -326,6 +361,7 @@ async function run(id,v,skip){
  img(p===16?5:4,'pop');await type(p<=17?9:8);let g=p===16?7:6,glass=img(g,'hand');await click('放大镜',D[id][g]);glass.remove();show(p===16?[6,8]:p===17?[5,8,11,12]:[5,10]);await wait(400);ok('4-2')
  }else if(id==='4-2'){
  show([0,1],'')
+ let demo
  const outcomes=[]
  let count=0,ready=false,finishing=false
  async function complete(){
@@ -349,9 +385,10 @@ async function run(id,v,skip){
    img(k,'pop');const label=img(t,'pop')
    function reveal(){
     if(!label.isConnected)return false
-    button.remove();label.remove();img(u,'fade','4-3');return true
+    demo?.remove();button.remove();label.remove();img(u,'fade','4-3');return true
    }
    const button=hit(D[id][t].txt,D[id][k],()=>{if(reveal()){count++;complete()}})
+   if(!demo)demo=img(39,'demoCursor','4-3',[353,255,49,76])
    outcomes.push(reveal)
   }
   await wait(350)
