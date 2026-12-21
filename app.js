@@ -132,7 +132,13 @@ async function run(id,v,skip){
   const trigger=hit('OK',[b.x-10,b.y-8,b.w+20,b.h+16],()=>{
    trigger.disabled=true;art.className='pressedOK';stage.setAttribute('aria-busy','true');go(to)
   })
-  trigger.style.touchAction='manipulation'
+  trigger.style.touchAction='none'
+  trigger.addEventListener('pointerup',e=>{
+   if(e.pointerType!=='mouse'&&!trigger.disabled&&start){
+    const [x,y]=pos(e)
+    if(Math.hypot(x-start[0],y-start[1])<32)trigger.click()
+   }
+  })
  }
  function finish(bit){
  done[c]=(done[c]||0)|bit
